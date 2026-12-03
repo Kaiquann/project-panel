@@ -1,0 +1,9 @@
+{
+  "name": "project-panel",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "fetch": "node scripts/fetch-status.mjs",
+    "dev": "node scripts/serve.mjs"
+  }
+}

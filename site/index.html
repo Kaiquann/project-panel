@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Project panel</title>
+  <link rel="stylesheet" href="style.css">
+  <script>
+    // Apply the saved theme before first paint so there is no flash.
+    try { const t = localStorage.getItem('theme'); if (t) document.documentElement.dataset.theme = t; } catch {}
+  </script>
+</head>
+<body>
+  <header class="top">
+    <div>
+      <h1 id="title">Project panel</h1>
+      <p class="meta" id="updated">Loading…</p>
+    </div>
+    <div class="top-actions">
+      <a id="refresh" class="btn" target="_blank" rel="noopener" hidden>Refresh now</a>
+      <button id="theme" class="btn" type="button">Theme</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="kpis" id="kpis" aria-label="Summary"></section>
+
+    <section class="filters" aria-label="Filters">
+      <input id="search" type="search" placeholder="Search projects" aria-label="Search projects">
+      <div class="chips" id="chips" role="group" aria-label="Filter by status"></div>
+      <select id="sort" aria-label="Sort by">
+        <option value="pushed">Last push</option>
+        <option value="commits30d">Commits, last 30 days</option>
+        <option value="totalCommits">Total commits</option>
+        <option value="openIssues">Open issues</option>
+        <option value="name">Name</option>
+      </select>
+      <div class="seg" role="group" aria-label="View">
+        <button type="button" data-view="cards">Cards</button>
+        <button type="button" data-view="table">Table</button>
+      </div>
+    </section>
+
+    <section id="list" aria-live="polite"></section>
+    <p class="empty" id="empty" hidden>No projects match.</p>
+  </main>
+
+  <div class="tip" id="tip" role="tooltip" hidden></div>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,48 @@
+name: Update panel
+
+on:
+  schedule:
+    - cron: "17 * * * *" # every hour
+  workflow_dispatch: # the "Run workflow" button = refresh now
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+  actions: write # only for the keepalive step below
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Fetch project status
+        run: node scripts/fetch-status.mjs
+        env:
+          # PANEL_TOKEN can read your private repos; without it only public repos load.
+          GH_TOKEN: ${{ secrets.PANEL_TOKEN || github.token }}
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+      - id: deployment
+        uses: actions/deploy-pages@v5
+      # GitHub turns off scheduled workflows after 60 days without repo activity.
+      # Re-enabling it on each scheduled run resets that timer.
+      - name: Keep the hourly schedule alive
+        if: github.event_name == 'schedule'
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/update.yml/enable"
+        env:
+          GH_TOKEN: ${{ github.token }}
