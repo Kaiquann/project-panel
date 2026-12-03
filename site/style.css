@@ -168,6 +168,7 @@ input[type="search"] { cursor: text; min-width: 200px; }
   margin-left: 6px;
   vertical-align: 2px;
 }
+.badge.live { color: var(--text-primary); border-color: var(--accent); }
 .desc {
   margin: 0;
   color: var(--text-secondary);

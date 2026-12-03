@@ -1,17 +1,50 @@
 {
   "title": "Project panel",
   "owner": "Kaiquann",
+  "profileRepo": "Kaiquann/Kaiquann",
+  "portfolioUrl": "https://kleft.me",
   "projects": [
     "trade_agent",
     "KAI",
-    "Filora",
-    "KYFI",
-    "Nestly",
+    {
+      "repo": "Filora",
+      "live": true,
+      "url": "https://filora-wlyx.onrender.com",
+      "summary": "An offline PDF and document editor for the web, Windows, and phones.",
+      "portfolioPage": "filora"
+    },
+    {
+      "repo": "KYFI",
+      "live": true,
+      "url": "https://github.com/Kaiquann/kyfi-downloads/releases/latest",
+      "summary": "A Flutter personal finance app for income, expenses, budgets, bills, and shared costs.",
+      "portfolioPage": "kyfi"
+    },
+    {
+      "repo": "Nestly",
+      "live": true,
+      "url": "https://nestly.kleft.me",
+      "summary": "A student housing finder for comparing rooms near campus by budget.",
+      "portfolioPage": "nestly"
+    },
     "portfolio",
     "trading-journal",
     "prizm-voucher-service",
-    "Epiread",
+    {
+      "repo": "Epiread",
+      "name": "EpiRead",
+      "live": true,
+      "url": "https://epiread.onrender.com",
+      "summary": "A full-stack ebook platform for publishing, discovering, and reading digital books."
+    },
     "OurMemory",
-    "HotelReservationSystem"
+    {
+      "repo": "HotelReservationSystem",
+      "name": "Hotel Platform",
+      "live": true,
+      "url": "https://hotel.kleft.me",
+      "summary": "A full-stack hotel web application with room search and online booking.",
+      "portfolioPage": "hotel"
+    }
   ]
 }

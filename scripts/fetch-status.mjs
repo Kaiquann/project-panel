@@ -1,8 +1,10 @@
-// Reads projects.json, asks the GitHub API about each repo, and writes site/data/status.json.
+// Reads projects.json, asks the GitHub API about each repo, and writes site/data/status.json (the panel)
+// and site/data/live.json (the projects marked live, read by the portfolio and the profile).
 // Only metadata and commit history are read; no source code is downloaded.
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { statusOf } from '../site/status.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const API = 'https://api.github.com';
@@ -124,36 +126,52 @@ async function loadProject(fullName, now) {
 const config = JSON.parse(await readFile(join(ROOT, 'projects.json'), 'utf8'));
 const now = Date.now();
 
+// An entry is "repo", "owner/repo", or { "repo", "name", "live": true, "url", "summary", "portfolioPage" }.
 const projects = await Promise.all(
   config.projects.map(async (entry) => {
-    const fullName = entry.includes('/') ? entry : `${config.owner}/${entry}`;
+    const { repo, name, live, url, summary, portfolioPage } = typeof entry === 'string' ? { repo: entry } : entry;
+    const fullName = repo.includes('/') ? repo : `${config.owner}/${repo}`;
+    const liveInfo = live ? { name: name ?? null, url: url ?? null, summary: summary ?? null, portfolioPage: portfolioPage ?? null } : null;
     try {
       const project = await loadProject(fullName, now);
       console.log(`ok   ${fullName}`);
-      return project;
+      return { ...project, live: liveInfo };
     } catch (err) {
       console.error(`fail ${fullName}: ${err.message}`);
-      return { name: fullName.split('/')[1], fullName, url: `https://github.com/${fullName}`, error: err.message };
+      return { name: fullName.split('/')[1], fullName, url: `https://github.com/${fullName}`, live: liveInfo, error: err.message };
     }
   }),
 );
 
+const generatedAt = new Date(now).toISOString();
 await mkdir(join(ROOT, 'site', 'data'), { recursive: true });
 await writeFile(
   join(ROOT, 'site', 'data', 'status.json'),
-  JSON.stringify(
-    {
-      title: config.title,
-      generatedAt: new Date(now).toISOString(),
-      panelRepo: process.env.GITHUB_REPOSITORY || null,
-      weeks: WEEKS,
-      projects,
-    },
-    null,
-    2,
-  ),
+  JSON.stringify({ title: config.title, generatedAt, panelRepo: process.env.GITHUB_REPOSITORY || null, weeks: WEEKS, projects }, null, 2),
 );
 
+// live.json is public on purpose: the portfolio and the profile read it. Keep it to what you would
+// show anyone, so no commit messages, and no repo link for private repos.
+const live = projects
+  .filter((p) => p.live && !p.error)
+  .map((p) => {
+    const status = statusOf(p, now);
+    return {
+      name: p.live.name ?? p.name,
+      repo: p.name,
+      summary: p.live.summary ?? p.description,
+      url: p.live.url ?? p.homepage,
+      repoUrl: p.private ? null : p.url,
+      portfolioPage: p.live.portfolioPage,
+      language: p.language,
+      topics: p.topics,
+      status: { key: status.key, label: status.label, emoji: status.emoji },
+      pushedAt: p.pushedAt,
+      release: p.release && { tag: p.release.tag, url: p.private ? null : p.release.url },
+    };
+  });
+await writeFile(join(ROOT, 'site', 'data', 'live.json'), JSON.stringify({ generatedAt, projects: live }, null, 2));
+
 const failed = projects.filter((p) => p.error).length;
-console.log(`Wrote ${projects.length} projects (${failed} failed) to site/data/status.json`);
+console.log(`Wrote ${projects.length} projects (${failed} failed) to site/data/status.json, ${live.length} live to live.json`);
 if (failed === projects.length) process.exit(1);

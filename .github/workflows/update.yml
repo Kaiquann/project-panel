@@ -39,6 +39,12 @@ jobs:
           path: site
       - id: deployment
         uses: actions/deploy-pages@v5
+      # Rewrites the "Live projects" section of the profile README when it changed.
+      # PROFILE_TOKEN may write to the profile repo only; without it this step does nothing.
+      - name: Update GitHub profile
+        run: node scripts/update-profile.mjs
+        env:
+          PROFILE_TOKEN: ${{ secrets.PROFILE_TOKEN }}
       # GitHub turns off scheduled workflows after 60 days without repo activity.
       # Re-enabling it on each scheduled run resets that timer.
       - name: Keep the hourly schedule alive

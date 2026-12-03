@@ -1,14 +1,4 @@
-const DAY = 86_400_000;
-
-// Status comes from the last push. Order matters: first match wins.
-const STATUSES = [
-  { key: 'active', label: 'Active', icon: '●', maxDays: 7, hint: 'Pushed in the last 7 days' },
-  { key: 'slowing', label: 'Slowing', icon: '◐', maxDays: 30, hint: 'Last push 8 to 30 days ago' },
-  { key: 'quiet', label: 'Quiet', icon: '○', maxDays: 90, hint: 'Last push 31 to 90 days ago' },
-  { key: 'dormant', label: 'Dormant', icon: '◌', maxDays: Infinity, hint: 'No push for over 90 days' },
-];
-const ARCHIVED = { key: 'archived', label: 'Archived', icon: '■', hint: 'Archived on GitHub' };
-const ERROR = { key: 'error', label: 'No access', icon: '!', hint: 'Could not read this repo' };
+import { DAY, STATUSES, ARCHIVED, ERROR, statusOf } from './status.js';
 
 const $ = (sel) => document.querySelector(sel);
 const store = {
@@ -31,13 +21,6 @@ function ago(iso) {
 
 function esc(value) {
   return String(value ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-}
-
-function statusOf(p) {
-  if (p.error) return ERROR;
-  if (p.archived) return ARCHIVED;
-  const days = (Date.now() - new Date(p.pushedAt)) / DAY;
-  return STATUSES.find((s) => days <= s.maxDays);
 }
 
 function statusHtml(s) {
@@ -129,7 +112,7 @@ function card(p) {
   const s = statusOf(p);
   const head = `<div class="card-head"><div><a class="card-title" href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.name)}</a>${
     p.error ? '' : `<span class="badge">${p.private ? 'Private' : 'Public'}</span>`
-  }</div>${statusHtml(s)}</div>`;
+  }${p.live ? '<span class="badge live" title="Shown on your GitHub profile and portfolio">Live</span>' : ''}</div>${statusHtml(s)}</div>`;
   if (p.error) {
     return `<article class="card">${head}<p class="error-msg">Could not read this repo (${esc(p.error)}). If it is private, check that the PANEL_TOKEN secret can see it.</p></article>`;
   }
@@ -146,7 +129,7 @@ function card(p) {
     p.release && `<a href="${esc(p.release.url)}" target="_blank" rel="noopener" title="Released ${esc(ago(p.release.date))}">Release <b>${esc(p.release.tag)}</b></a>`,
     p.language && `<span>${esc(p.language)}</span>`,
     p.stars ? `<span>★ ${p.stars}</span>` : '',
-    p.homepage && `<a href="${esc(p.homepage)}" target="_blank" rel="noopener">Site ↗</a>`,
+    (p.live?.url || p.homepage) && `<a href="${esc(p.live?.url || p.homepage)}" target="_blank" rel="noopener">Site ↗</a>`,
   ].filter(Boolean);
 
   return `<article class="card">${head}
